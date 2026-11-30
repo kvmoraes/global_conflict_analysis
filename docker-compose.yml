@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: global-conflict-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: global_conflict_dw
+      POSTGRES_USER: conflict_user
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+
+    ports:
+      - "5433:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:  
