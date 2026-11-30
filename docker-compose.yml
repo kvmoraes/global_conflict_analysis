@@ -5,8 +5,8 @@ services:
     restart: unless-stopped
 
     environment:
-      POSTGRES_DB: global_conflict_dw
-      POSTGRES_USER: conflict_user
+      POSTGRES_DB: "global_conflict_dw"
+      POSTGRES_USER: "conflict_user"
       POSTGRES_PASSWORD: ${DB_PASSWORD}
 
     ports:
