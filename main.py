@@ -1,18 +1,12 @@
 from etl.extract import extract_all
 from etl.validate import validate_all
-from etl.transform import transform_events
+from etl.transform import transform_all
 
 datasets = extract_all()
+transformed = transform_all(datasets)
 
-events = transform_events(datasets["events"])
-
-text_columns = events.select_dtypes(include="object").columns
-
-for column in text_columns:
-    spaces = (
-        events[column].dropna()
-        .astype(str)
-        .ne(events[column].dropna().astype(str).str.strip())
-    ).sum()
-
-    print(f"{column}: {spaces} valores com espaços extras")
+for name, df in transformed.items():
+    print(f"\n{name}:")
+    print(f"Linhas: {len(df)}")
+    print(f"Colunas: {len(df.columns)}")
+    print(df.dtypes)
