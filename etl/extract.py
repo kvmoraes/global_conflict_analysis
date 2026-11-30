@@ -1,19 +1,21 @@
 from pathlib import Path
+
+import kagglehub
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parent.parent
-RAW_DATA_PATH = ROOT / "data" / "raw"
+ROOT = kagglehub.dataset_download("dhananjayk2609/global-armed-conflict-events-1989-2026")
+ROOT_PATH = Path(ROOT).resolve()
 
 def extract_events() -> pd.DataFrame:
-    path = RAW_DATA_PATH / "conflict_events.csv"
+    path = ROOT_PATH / "conflict_events.csv"
     return pd.read_csv(path, low_memory=False)
 
 def extract_country_year() -> pd.DataFrame:
-    path = RAW_DATA_PATH / "conflict_country_year.csv"
+    path = ROOT_PATH / "conflict_country_year.csv"
     return pd.read_csv(path, low_memory=False)
 
 def extract_conflicts() -> pd.DataFrame:
-    path = RAW_DATA_PATH / "conflicts.csv"
+    path = ROOT_PATH / "conflicts.csv"
     return pd.read_csv(path, low_memory=False)
 
 def extract_all() -> dict[str, pd.DataFrame]:
