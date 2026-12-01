@@ -32,7 +32,7 @@ As perguntas a seguir orientam as consultas analíticas que serão desenvolvidas
 
 - **Q4** — Quais regiões concentram a maior quantidade estimada de mortes?
 - **Q5** — Quais países e anos apresentaram as maiores taxas de mortes por 100 mil habitantes?
-- **Q6** — Como a quantidade de eventos e as estimativas de mortes se distribuem entre os países?
+- **Q6** — Como as estimativas de mortes se distribuem entre os países?
 
 ### C) Tipos de violência
 
@@ -194,7 +194,7 @@ A tabela apresenta a relação entre as perguntas de negócio e os componentes d
 | Evolução temporal | Q3 — Mortes de civis por ano | `FATO_EVENTO_CONFLITO` | `DIM_ANO` |
 | Distribuição geográfica | Q4 — Mortes estimadas por região | `FATO_EVENTO_CONFLITO` | `DIM_PAIS` |
 | Distribuição geográfica | Q5 — Taxas de mortes por 100 mil habitantes | `FATO_PAIS_ANO` | `DIM_PAIS`, `DIM_ANO`, `DIM_TIPO_VIOLENCIA` |
-| Distribuição geográfica | Q6 — Eventos e mortes por país | `FATO_EVENTO_CONFLITO` | `DIM_PAIS` |
+| Distribuição geográfica | Q6 — Mortes por país | `FATO_EVENTO_CONFLITO` | `DIM_PAIS` |
 | Tipos de violência | Q7 — Comparação por tipo de violência | `FATO_EVENTO_CONFLITO` | `DIM_TIPO_VIOLENCIA` |
 | Tipos de violência | Q8 — Média de mortes por evento e tipo | `FATO_EVENTO_CONFLITO` | `DIM_TIPO_VIOLENCIA` |
 | Conflitos | Q9 — Conflitos com maior mortalidade | `FATO_CONFLITO` | `DIM_CONFLITO` |
