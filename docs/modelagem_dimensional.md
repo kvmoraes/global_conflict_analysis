@@ -18,6 +18,8 @@ O conjunto de dados é composto por três arquivos com granularidades diferentes
 
 É importante distinguir **evento** de **conflito**. Um conflito pode reunir diversos eventos ocorridos ao longo de vários anos. Portanto, a quantidade de eventos não representa a quantidade de conflitos. O terceiro arquivo apresenta uma visão agregada por país, ano e tipo de violência, não correspondendo a uma lista de eventos individuais nem a uma lista de conflitos.
 
+Também é importante distinguir registros estáveis de registros candidatos. Os candidatos são registros preliminares que podem ser revisados, reatribuídos ou removidos. Por isso, são mantidos nas análises, mas identificados separadamente dos registros estáveis.
+
 ## 2. Perguntas de Negócio
 
 As perguntas a seguir orientam as consultas analíticas que serão desenvolvidas sobre o Data Warehouse. Elas foram organizadas em quatro processos de análise, com o objetivo de explorar diferentes perspectivas temporais, geográficas e humanitárias dos dados.
@@ -51,6 +53,8 @@ As consultas que utilizarem registros candidatos deverão identificá-los explic
 ## 3. Modelagem Dimensional
 
 A modelagem foi organizada em três tabelas fato, cada uma preservando a granularidade de uma das fontes. Essa separação permite analisar eventos individuais, agregações por país/ano e informações consolidadas por conflito sem misturar níveis diferentes de informação.
+
+O modelo segue uma **constelação de fatos (Fact Constellation ou Galaxy Schema)**, formada por três estruturas dimensionais que compartilham dimensões conformadas, como país, ano e tipo de violência.
 
 | Nome | Processo de negócio | Grão | Métricas principais |
 |---|---|---|---|
@@ -87,6 +91,8 @@ Medidas:
 - `deaths_side_a` e `deaths_side_b`;
 - `deaths_civilians` e `deaths_unknown`;
 - `number_of_sources`.
+
+A quantidade de fontes pode apresentar valores nulos na origem, que são preservados na tabela fato.
 
 ### 3.2 `FATO_PAIS_ANO`
 
@@ -147,40 +153,51 @@ As dimensões armazenam os atributos descritivos que permitem filtrar e agrupar 
 
 - **`DIM_DATA` e `DIM_ANO`:** a decisão de separar a dimensão padrão "DIM_TEMPO" em duas distintas teve como objetivo preservar a granularidade das diferentes fontes (`conflicts_event.csv` lida com análise por data completa, enquanto `conflict_country_year` possui apenas o campo ano).
     
-    - `DIM_DATA` representa uma data completa e será utilizada para as datas de início e fim dos eventos.
+    - `DIM_DATA` representa uma data completa e é utilizada para as datas de início e fim dos eventos.
     
     - `DIM_ANO` representa o ano como unidade de análise, inclusive nas fontes que não possuem granularidade diária.
 
-- **`DIM_CONFLITO`:** eventos cujo `conflict_id` não esteja presente no arquivo estável receberão uma chave especial (ex: `conflito_sk = 0`). Esse membro representa ausência de correspondência na fonte utilizada, não necessariamente ausência de conflito.
+- **`DIM_PAIS`:** utiliza o código ISO3 como identificador natural dos países, com restrição de unicidade.
+
+- **`DIM_LOCAL_EVENTO`:** armazena combinações distintas dos atributos geográficos dos eventos. A precisão da localização é mantida para indicar o nível de exatidão disponível na fonte.
+
+- **`DIM_CONFLITO`:** eventos cujo `conflict_id` não esteja presente no arquivo estável `conflicts.csv` receberão uma chave especial (`conflito_sk = 0`). Esse membro representa ausência de correspondência na fonte utilizada, não necessariamente ausência de conflito.
 
 ## 5. Diagrama
 
 A proposta utiliza dimensões compartilhadas por diferentes tabelas fato. Essa organização foi escolhida porque o projeto possui três processos analíticos com granularidades diferentes: eventos individuais, indicadores por país/ano e informações consolidadas por conflito.
 
-A dimensão compartilhada permite analisar os fatos por atributos comuns, como país, ano e tipo de violência.
+As dimensões compartilhadas permitem analisar os fatos por atributos comuns, como país, ano e tipo de violência.
 
 ### 5.1 Relacionamentos
 
 ```text
                          DIM_DATA
                             |
-                         DIM_ANO
                             |
-DIM_PAIS ---- FATO_EVENTO_CONFLITO ---- DIM_LOCAL_EVENTO
-    |                       |
-    |                  DIM_CONFLITO
-    |                       |
-    |               DIM_TIPO_VIOLENCIA
-    |
-    +---------- FATO_PAIS_ANO ---------- DIM_ANO
-    |                       |
-    |               DIM_TIPO_VIOLENCIA
-    |
-    +------------- FATO_CONFLITO ------- DIM_CONFLITO
+                     FATO_EVENTO_CONFLITO
+                      /    |    |     \
+                     /     |    |      \
+              DIM_PAIS  DIM_ANO |  DIM_LOCAL_EVENTO
+                     \          | 
+                      \   DIM_TIPO_VIOLENCIA
+                       \        |
+                        DIM_CONFLITO
                             |
-                         DIM_ANO
                             |
-                    DIM_TIPO_VIOLENCIA
+                      FATO_CONFLITO
+                       /    |    \
+                      /     |     \
+               DIM_PAIS  DIM_ANO  DIM_TIPO_VIOLENCIA
+
+
+               DIM_PAIS
+                  |
+                  |
+             FATO_PAIS_ANO
+              /    |    \
+             /     |     \
+        DIM_ANO  DIM_TIPO_VIOLENCIA
 ```
 
 ## 6. Rastreabilidade
